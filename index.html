@@ -6,8 +6,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="JULIANTO CHENEL">
-<title>JULIANTO CHENEL</title>
+<meta name="apple-mobile-web-app-title" content="WONGBAGUS">
+<title>WONGBAGUS</title>
 
 <script>
 window._pnSDKReady=false;window._pnSDKFailed=false;window._pnLoading=false;
@@ -150,6 +150,7 @@ body{background:#0d0d0d;min-height:100vh;display:flex;flex-direction:column;alig
   flex-shrink:0;transition:all .2s;
 }
 #admBtn:active{transform:scale(.85);}
+#admBtn{display:none!important;} /* tombol admin disembunyikan: ketuk logo WONGBAGUS */
 #admBtn.adm-on{border-color:#3a7800;background:#071401;box-shadow:0 0 10px rgba(58,120,0,.4);}
 
 /* ════ POWER ════ */
@@ -211,6 +212,8 @@ body{background:#0d0d0d;min-height:100vh;display:flex;flex-direction:column;alig
 .cbtn.ch-locked{border-color:#ffaa00!important;color:#ffcc00!important;background:#1a1200!important;box-shadow:0 0 10px rgba(255,170,0,.2)!important;}
 .cbtn.ch-locked::before{content:'🔒';position:absolute;top:3px;left:4px;font-size:9px;}
 .cbtn.ch-hidden{display:none!important;}
+.cbtn.ch-off{display:none!important;}
+.cbtn.ch-admin-off{opacity:.45;border-color:#552200!important;}
 .cbtn.ch-disabled{opacity:.22!important;cursor:not-allowed!important;pointer-events:none!important;border-color:#330000!important;color:#331111!important;background:#0a0000!important;}
 .cbtn.ch-disabled::before{content:'🚫';position:absolute;top:3px;left:4px;font-size:9px;}
 .chlbl.locked{color:#ffaa00!important;animation:bl .8s infinite;}
@@ -396,28 +399,23 @@ body{background:#0d0d0d;min-height:100vh;display:flex;flex-direction:column;alig
 
 <!-- ════ REGISTER ════ -->
 <div id="regScreen">
-  <div class="reg-logo">📡</div>
-  <div class="reg-title">JULIANTO CHENEL</div>
+  <div class="reg-logo" onclick="adm_open()" style="cursor:pointer;">📡</div>
+  <div class="reg-title" onclick="adm_open()" style="cursor:pointer;-webkit-user-select:none;user-select:none;">WONGBAGUS</div>
   <div class="reg-sub">KOMUNIKASI DIGITAL</div>
   <div class="reg-box">
     <div class="reg-label">NAMA PANGGILAN</div>
     <input class="reg-input" id="regName" type="text" maxlength="16"
       placeholder="contoh: BUDI..."
       autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
-    <div class="reg-label" style="margin-top:4px">EMAIL (ID PERMANEN HP INI)</div>
-    <input class="reg-input" id="regEmail" type="email" maxlength="60"
-      placeholder="budi@gmail.com"
-      autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false"
-      style="font-size:13px;letter-spacing:1px;text-transform:lowercase;">
     <div class="reg-err" id="regErr"></div>
     <button class="reg-btn" ontouchstart="doRegister(event)" onclick="doRegister(event)">▶ MASUK JARINGAN</button>
   </div>
-  <div class="reg-sub" style="color:#151515">Nama terlihat oleh sesama pengguna</div>
+  <div class="reg-sub" style="color:#151515">Cukup isi nama panggilan · terlihat oleh sesama pengguna</div>
 </div>
 
 <!-- ════ OFF OVERLAY ════ -->
 <div id="offOverlay">
-  <div class="off-logo">📡 JULIANTO CHENEL</div>
+  <div class="off-logo" onclick="adm_open()" style="cursor:pointer;">📡 WONGBAGUS</div>
   <div class="off-pwrbtn" onclick="pwrOn()">
     <svg viewBox="0 0 24 24"><path d="M12 2v6M6.34 6.34A9 9 0 1 0 17.66 6.34"/></svg>
   </div>
@@ -427,7 +425,7 @@ body{background:#0d0d0d;min-height:100vh;display:flex;flex-direction:column;alig
 <!-- ════ MAIN UI ════ -->
 <div class="hdr">
   <div class="hdr-left">
-    <h1>📡 JULIANTO CHENEL</h1>
+    <h1 id="logoTap" onclick="adm_open()" style="cursor:pointer;-webkit-user-select:none;user-select:none;position:relative;">📡 WONGBAGUS</h1>
     <div class="hdr-name" id="hdrName">KOMUNIKASI DIGITAL</div>
   </div>
   <div class="hdr-right">
@@ -506,7 +504,7 @@ body{background:#0d0d0d;min-height:100vh;display:flex;flex-direction:column;alig
   <div id="admLogin">
     <div style="font-size:40px">🛡️</div>
     <div class="adm-login-title">ADMIN PANEL</div>
-    <div class="adm-login-sub">JULIANTO CHENEL · KONTROL PENUH</div>
+    <div class="adm-login-sub">WONGBAGUS · KONTROL PENUH</div>
     <div class="adm-login-box">
       <div class="adm-login-label">KODE ADMIN (6 DIGIT)</div>
       <input class="adm-pw-input" id="admPwInput" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="6"
@@ -539,6 +537,15 @@ body{background:#0d0d0d;min-height:100vh;display:flex;flex-direction:column;alig
         <div class="a-stat"><div class="a-stat-n" id="aSOnline">0</div><div class="a-stat-l">ONLINE</div></div>
         <div class="a-stat"><div class="a-stat-n" id="aSPending" style="color:#ffaa00;">0</div><div class="a-stat-l" style="color:#cc8800;">NUNGGU ACC</div></div>
         <div class="a-stat"><div class="a-stat-n" id="aSBanned">0</div><div class="a-stat-l">DIBLOKIR</div></div>
+      </div>
+
+      <!-- ATURAN MASUK OTOMATIS -->
+      <div>
+        <div class="a-sec">⚙️ ATURAN MASUK</div>
+        <div ontouchend="event.preventDefault();adm_toggleAutoAcc()" onclick="adm_toggleAutoAcc()" style="display:flex;align-items:center;gap:10px;cursor:pointer;touch-action:manipulation;padding:10px 12px;border-radius:10px;border:1px solid #1a3010;background:#050f05;">
+          <div id="aAutoKnob" style="width:34px;height:18px;border-radius:9px;background:#2a2a2a;border:1px solid #444;display:flex;align-items:center;padding:2px;transition:all .3s;flex-shrink:0;"><div id="aAutoDot" style="width:12px;height:12px;border-radius:50%;background:#777;margin-right:auto;transition:all .3s;"></div></div>
+          <div style="flex:1;min-width:0;"><div style="font-size:11px;color:#aed000;letter-spacing:2px;font-weight:bold;">🔓 MASUK TANPA ACC <span id="aAutoLbl" style="font-size:9px;color:#777;">OFF</span></div><div id="aAutoTxt" style="font-size:9px;color:#3a7800;letter-spacing:1px;margin-top:3px;line-height:1.5;">Pengguna baru harus di-ACC admin dulu</div></div>
+        </div>
       </div>
 
       <!-- PERMINTAAN MASUK -->
@@ -683,12 +690,34 @@ let _dbg=[];
 function dbg(t){const ts=new Date().toLocaleTimeString('id',{hour:'2-digit',minute:'2-digit',second:'2-digit'});_dbg.push('['+ts+'] '+t);if(_dbg.length>8)_dbg.shift();const el=D('dbgPanel');if(el)el.textContent=_dbg.join('\n');}
 (function(){if(localStorage.getItem('ht_banned_'+GID)==='1'){D('regScreen').classList.add('hide');D('blockedScreen').classList.add('show');}})();
 D('regName').addEventListener('keydown',e=>{if(e.key==='Enter')doRegister(e);});
-function doRegister(e){if(e&&e.cancelable)e.preventDefault();const v=D('regName').value.trim().toUpperCase();if(!v||v.length<2){D('regErr').textContent='Nama minimal 2 karakter';return;}if(!/^[A-Z0-9 _\-]+$/.test(v)){D('regErr').textContent='Gunakan huruf/angka saja';return;}const em=(D('regEmail').value||'').trim().toLowerCase();if(!em||!em.includes('@')||!em.includes('.')){D('regErr').textContent='Email tidak valid (contoh: nama@gmail.com)';return;}NAME=v;_userEmail=em;try{localStorage.setItem(_ID_KEY,JSON.stringify({uid:ME,name:NAME,email:em}));}catch(err){}D('hdrName').textContent='👤 '+NAME;D('regScreen').classList.add('hide');
+function doRegister(e){if(e&&e.cancelable)e.preventDefault();const v=D('regName').value.trim().toUpperCase();if(!v||v.length<2){D('regErr').textContent='Nama minimal 2 karakter';return;}if(!/^[A-Z0-9 _\-]+$/.test(v)){D('regErr').textContent='Gunakan huruf/angka saja';return;}NAME=v;_userEmail='';try{localStorage.setItem(_ID_KEY,JSON.stringify({uid:ME,name:NAME,email:''}));}catch(err){}D('hdrName').textContent='👤 '+NAME;D('regScreen').classList.add('hide');
   ensureActx();
   playDingDong();
-  speakAfterDing('Selamat datang di jaringan Julianto Chenel. Halo '+NAME+'. Silakan pilih channel untuk memulai komunikasi. Terima kasih.',()=>startSystem());
+  speakAfterDing('Selamat datang di jaringan Wongbagus. Halo '+NAME+'. Silakan pilih channel untuk memulai komunikasi. Terima kasih.',()=>startSystem());
   setTimeout(()=>startSystem(),9000);
 }
+// ADMIN: masuk jaringan otomatis tanpa daftar nama/email dan tanpa ACC
+function adminAutoEnter(silent){
+  if(!_thisIsAdmin)return;
+  _isApproved=true;
+  try{localStorage.setItem(SELF_APPR_KEY,'1');}catch(e){}
+  try{localStorage.removeItem('ht_banned_'+GID);}catch(e){}
+  ['blockedScreen','rejectedScreen','waitScreen'].forEach(i=>{const el=D(i);if(el)el.classList.remove('show');});
+  if(_jrTimer){clearInterval(_jrTimer);_jrTimer=null;}
+  if(NAME){ // sudah masuk sebelumnya (mis. sempat menunggu ACC)
+    D('regScreen').classList.add('hide');
+    if(pnReady){setChReady(true);applyChEnabled();setSt('Admin · masuk otomatis','ok');startHB();setTimeout(autoJoinChannel,500);}
+    return;
+  }
+  NAME=(_savedId&&_savedId.name)||'ADMIN';
+  
+  try{localStorage.setItem(_ID_KEY,JSON.stringify({uid:ME,name:NAME,email:_userEmail,isAdmin:true}));}catch(e){}
+  D('hdrName').textContent='👤 '+NAME+' · ADMIN';
+  D('regScreen').classList.add('hide');
+  ensureActx();
+  startSystem();
+}
+window.addEventListener('load',()=>{if(_thisIsAdmin)setTimeout(()=>adminAutoEnter(true),50);});
 function startSystem(){setSt('Minta izin mikrofon...','info');showNetBanner(true,'MEMUAT SDK JARINGAN...');navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(s=>{mic=s;mic.getAudioTracks().forEach(t=>t.enabled=false);dbg('MIC OK');setSt('Mikrofon OK · Memuat jaringan...','ok');initOrWaitPN();}).catch(e=>{dbg('MIC GAGAL: '+e.name);setSt('⚠ MIC DITOLAK · Hanya bisa mendengar','err');D('micBanner').classList.add('show');initOrWaitPN();});}
 function ensureActx(){if(actx){if(actx.state==='suspended')actx.resume();return actx;}try{actx=new(window.AudioContext||window.webkitAudioContext)();const b=actx.createBuffer(1,actx.sampleRate,actx.sampleRate),s=actx.createBufferSource();s.buffer=b;s.loop=true;s.connect(actx.destination);s.start();return actx;}catch(e){return null;}}
 function beep(f,d,v){try{if(!actx)return;if(actx.state==='suspended')actx.resume();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);o.frequency.value=f;g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.start();o.stop(actx.currentTime+d);}catch(e){}}
@@ -790,7 +819,7 @@ function handleAdminCmd(m){if(!m)return;const isMe=(m.target===ME)||(m.targetNam
     return;
   }
   // ACC/APPROVED
-  if(m.type==='approved'&&(m.target===ME||m.targetName===NAME)){_isApproved=true;try{localStorage.setItem(SELF_APPR_KEY,'1');}catch(e){}try{sessionStorage.setItem(SESSION_KEY,'1');}catch(e){}if(_jrTimer){clearInterval(_jrTimer);_jrTimer=null;}D('waitScreen').classList.remove('show');showAnnounce('✅ KAMU SUDAH DI-ACC! Pilih channel untuk mulai.');setChReady(pnReady);applyChEnabled();D('badge').textContent='NORMAL';D('badge').className='';setSt('✅ Di-ACC admin · Pilih channel 1–9','ok');setLCD('-','PILIH CHANNEL','info');startHB();return;}
+  if(m.type==='approved'&&(m.target===ME||m.targetName===NAME)){_isApproved=true;try{localStorage.setItem(SELF_APPR_KEY,'1');}catch(e){}try{sessionStorage.setItem(SESSION_KEY,'1');}catch(e){}if(_jrTimer){clearInterval(_jrTimer);_jrTimer=null;}D('waitScreen').classList.remove('show');showAnnounce('✅ KAMU SUDAH DI-ACC! Pilih channel untuk mulai.');setChReady(pnReady);applyChEnabled();D('badge').textContent='NORMAL';D('badge').className='';setSt('✅ Di-ACC admin · Pilih channel 1–9','ok');setLCD('-','PILIH CHANNEL','info');startHB();setTimeout(autoJoinChannel,1200);return;}
   // DITOLAK
   if(m.type==='rejected'&&(m.target===ME||m.targetName===NAME)){if(_jrTimer){clearInterval(_jrTimer);_jrTimer=null;}D('waitScreen').classList.remove('show');D('rejMsg').textContent=(m.reason?'Alasan: '+m.reason+'\n\n':'')+'Hubungi admin untuk info lebih lanjut.';D('rejectedScreen').classList.add('show');return;}
   // CABUT ACC
@@ -807,7 +836,7 @@ function handleAdminCmd(m){if(!m)return;const isMe=(m.target===ME)||(m.targetNam
     return;
   }
   // CH_STATE — broadcast ke semua (tidak pakai target, harus diproses sebelum isMe check)
-  if(m.type==='ch_state'&&m.channels){_chEnabled=m.channels;try{localStorage.setItem(CH_STATE_KEY,JSON.stringify(m.channels));}catch(e){}applyChEnabled();const offList=Object.entries(m.channels).filter(([,v])=>!v).map(([k])=>k);if(ch&&_chEnabled[ch]===false){setSt('🚫 Channel '+ch+' dinonaktifkan admin','err');showAnnounce('🚫 Channel '+ch+' dinonaktifkan admin');try{pub({type:'bye',from:ME});}catch(e){}Object.keys(peers).forEach(killPeer);peers={};try{pn.unsubscribeAll();}catch(e){}ch=0;setLCD('-','PILIH CHANNEL','info');}if(offList.length>0)setSt('🚫 CH '+offList.join(',')+' nonaktif · Admin kontrol','err');else setSt('✅ Semua channel aktif','ok');return;}
+  if(m.type==='ch_state'&&m.channels){_chEnabled=m.channels;try{localStorage.setItem(CH_STATE_KEY,JSON.stringify(m.channels));}catch(e){}applyChEnabled();const offList=Object.entries(m.channels).filter(([,v])=>!v).map(([k])=>k);if(ch&&_chEnabled[ch]===false&&!_thisIsAdmin){setSt('🚫 Channel '+ch+' dinonaktifkan admin','err');showAnnounce('🚫 Channel '+ch+' dinonaktifkan admin');try{pub({type:'bye',from:ME});}catch(e){}Object.keys(peers).forEach(killPeer);peers={};try{pn.unsubscribeAll();}catch(e){}try{pn.subscribe({channels:[LOBBY_CH,CMD_CH,'ht_init_'+ME]});}catch(e){}ch=0;document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('act'));setLCD('-','PILIH CHANNEL','info');setTimeout(autoJoinChannel,500);return;}if(!ch&&_isApproved&&pnReady)setTimeout(autoJoinChannel,500);if(offList.length>0&&!_thisIsAdmin)setSt('Channel aktif tersedia · pilih nomor','ok');else if(offList.length===0)setSt('✅ Semua channel aktif','ok');return;}
   // Jangan proses kick/ban/revoked untuk admin
   if(_thisIsAdmin)return;
   if(!isMe)return;
@@ -834,7 +863,7 @@ function pwrOff(){
     setTimeout(()=>beep(392,.6,.5),480);
     if(typeof aDing==='function')aDing(); // ← suara ding-dong pramugari power OFF
     setTimeout(()=>{
-      speakAfterDing('Terima kasih telah menggunakan layanan Julianto Chenel. Perangkat akan dimatikan. Sampai jumpa.',
+      speakAfterDing('Terima kasih telah menggunakan layanan Wongbagus. Perangkat akan dimatikan. Sampai jumpa.',
         ()=>{setTimeout(()=>{D('offOverlay').classList.add('show');D('pwrBtn').classList.remove('on');},300);});
     },1100);
   },80);
@@ -853,7 +882,7 @@ function pwrOn(){
     setTimeout(()=>beep(523,.6,.5),480);
     if(typeof aDing==='function')aDing(); // ← suara ding-dong pramugari power ON
     setTimeout(()=>{
-      speakAfterDing('Selamat datang di Julianto Chenel. Perangkat komunikasi Anda kini aktif. Silakan pilih channel untuk memulai. Terima kasih.',null);
+      speakAfterDing('Selamat datang di Wongbagus. Perangkat komunikasi Anda kini aktif. Silakan pilih channel untuk memulai. Terima kasih.',null);
     },1100);
   },80);
   if(pnReady)startHB();
@@ -861,11 +890,30 @@ function pwrOn(){
 }
 function doMode(m){if(!isOn)return;ensureActx();mode=m;const N=D('btnN'),S=D('btnS'),sn=D('stbyNotice'),pb=D('pttBtn'),ph=D('pttHint'),bg=D('badge');if(m==='standby'){N.classList.remove('an');S.classList.add('as');sn.classList.add('show');pb.classList.add('dis');ph.textContent='STANDBY · HANYA DENGAR · TEKAN NORMAL UNTUK BICARA';bg.textContent='STANDBY';bg.className='stby';if(isTX)pttOFF(null);if(mic)mic.getAudioTracks().forEach(t=>t.enabled=false);reqWL();startKeepAlive();if(ch)setLCD(ch,'MONITOR','info');setSt('STANDBY · Monitor aktif · Layar tetap hidup','info');beep(550,.1,.12);}else{S.classList.remove('as');N.classList.add('an');sn.classList.remove('show');pb.classList.remove('dis');ph.textContent='TAHAN TOMBOL UNTUK BICARA · LEPAS = SELESAI';bg.textContent='NORMAL';bg.className='';reqWL();stopKeepAlive();if(ch)setLCD(ch,'SIAP','ok');setSt('Channel '+(ch||'-')+' · '+NAME,'ok');beep(660,.08,.12);}}
 function applyChEnabled(){
+  let vis=0;
   document.querySelectorAll('.cbtn').forEach((b,i)=>{
     const n=i+1;
-    if(_chEnabled[n]===false){b.classList.add('ch-disabled');}
-    else{b.classList.remove('ch-disabled');}
+    b.classList.remove('ch-disabled');
+    if(_chEnabled[n]===false){
+      // Channel dikunci admin: HILANG dari layar user biasa. Admin tetap lihat (redup) dan bebas pakai.
+      if(_thisIsAdmin){b.classList.remove('ch-off');b.classList.add('ch-admin-off');vis++;}
+      else{b.classList.add('ch-off');b.classList.remove('ch-admin-off');}
+    }else{b.classList.remove('ch-off','ch-admin-off');vis++;}
   });
+  const lbl=D('chLbl');
+  if(lbl&&!(_lockedCh>0)){lbl.textContent=(vis===0)?'🚫 SEMUA CHANNEL DINONAKTIFKAN ADMIN':'PILIH CHANNEL — SAMA = TERSAMBUNG';}
+}
+// Otomatis masuk channel: pakai channel yang dikunci-ke-user, kalau tidak ada → channel 1,
+// kalau channel 1 dikunci admin → nomor berikutnya yang tidak dikunci.
+function autoJoinChannel(){
+  if(!isOn||!_isApproved||!pn||!pnReady||ch)return;
+  if(window._appBlocked)return;
+  let n=0;
+  if(_lockedCh>0&&(_thisIsAdmin||_chEnabled[_lockedCh]!==false))n=_lockedCh;
+  else if(_thisIsAdmin)n=1;
+  else for(let i=1;i<=9;i++){if(_chEnabled[i]!==false){n=i;break;}}
+  if(!n){setSt('🚫 Semua channel dinonaktifkan admin','err');setLCD('-','TIDAK ADA CH','info');return;}
+  doCh(n);
 }
 function applyChLock(){
   document.querySelectorAll('.cbtn').forEach((b,i)=>{
@@ -887,7 +935,7 @@ function applyChLock(){
   applyChEnabled();
 }
 function doCh(n){if(!isOn)return;if(!_isApproved){setSt('⛔ Tunggu persetujuan admin!','err');return;}
-  if(_chEnabled[n]===false){setSt('🚫 Channel '+n+' dinonaktifkan admin','err');showAnnounce('🚫 Channel '+n+' sedang dinonaktifkan admin');return;}
+  if(_chEnabled[n]===false&&!_thisIsAdmin){setSt('🚫 Channel '+n+' dinonaktifkan admin','err');showAnnounce('🚫 Channel '+n+' sedang dinonaktifkan admin');return;}
   if(_lockedCh>0&&n!==_lockedCh){setSt('🔒 CHANNEL DIKUNCI ADMIN KE CH '+_lockedCh,'err');showAnnounce('🔒 Kamu hanya bisa pakai Channel '+_lockedCh);return;}
   ensureActx();if(!pn){setSt(window._pnSDKFailed?'GAGAL JARINGAN · Refresh':'Jaringan loading · Tunggu...','err');return;}if(n===ch)return;if(ch){try{pub({type:'bye',from:ME});}catch(e){}Object.keys(peers).forEach(killPeer);peers={};try{pn.unsubscribeAll();}catch(e){}}document.querySelectorAll('.cbtn').forEach((b,i)=>b.classList.toggle('act',i+1===n));ch=n;updPeers();setLCD(n,'BERGABUNG...','info');setSt('Bergabung ke Channel '+n+'...','info');pn.subscribe({channels:[room(),LOBBY_CH,CMD_CH]});setTimeout(()=>{bHello();sendHB();setLCD(n,mode==='standby'?'MONITOR':'SIAP',mode==='standby'?'info':'ok');setSt((mode==='standby'?'STANDBY · Monitor':'Channel')+' '+n+' · '+NAME,'ok');},600);}
 function room(){return 'ht_'+GID+'_ch'+ch;}
@@ -1011,12 +1059,12 @@ function initPN(){
   try{pn=new PubNub({publishKey:PP,subscribeKey:PS,uuid:ME});}catch(e){setSt('GAGAL INIT JARINGAN','err');showNetBanner(true,'ERROR · REFRESH');return;}pn.addListener({message:({message})=>onMsg(message),status:({category})=>{if(category==='PNConnectedCategory'){pnReady=true;showNetBanner(false);
 const lsApprv=localStorage.getItem(SELF_APPR_KEY)==='1';
 if(_isApproved){// Sudah di-ACC → langsung masuk
-  setChReady(true);D('badge').textContent='NORMAL';D('badge').className='';setSt('Terhubung · Pilih channel 1–9','ok');setLCD(ch||'-',ch?'SIAP':'PILIH CH',ch?'ok':'info');startHB();
+  setChReady(true);D('badge').textContent='NORMAL';D('badge').className='';setSt('Terhubung · Masuk channel otomatis...','ok');setLCD(ch||'-',ch?'SIAP':'PILIH CH',ch?'ok':'info');startHB();applyChLock();setTimeout(autoJoinChannel,700);
   // Beritahu admin user ini online (background)
   if(!_thisIsAdmin)setTimeout(()=>{if(pn&&NAME)pn.publish({channel:LOBBY_CH,message:{type:'join_verify',from:ME,name:NAME,email:_userEmail,ts:Date.now()}}).catch(()=>{});},2000);
 }else{// Belum di-ACC → minta izin admin
   D('waitScreen').classList.add('show');D('waitStatus').textContent='Terhubung · Mengirim permintaan...';sendJoinRequest();if(_jrTimer)clearInterval(_jrTimer);_jrTimer=setInterval(sendJoinRequest,30000);setSt('Menunggu persetujuan admin...','info');setLCD('-','TUNGGU ACC','info');
-}}if(category==='PNNetworkDownCategory'){pnReady=false;setChReady(false);showNetBanner(true,'JARINGAN TERPUTUS...');setSt('Jaringan terputus...','err');stopHB();if(!_isApproved)D('waitStatus').textContent='Koneksi terputus · Menghubungkan ulang...';}if(category==='PNReconnectedCategory'){pnReady=true;showNetBanner(false);if(window._appBlocked){setSt('App dimatikan admin','err');return;}if(_isApproved){setChReady(true);setSt('Terhubung kembali','ok');startHB();if(ch)bHello();}else{sendJoinRequest();}}}});pn.subscribe({channels:[LOBBY_CH,CMD_CH,'ht_init_'+ME]});setLCD('-','MENGHUBUNGKAN','info');setSt('Menghubungkan ke jaringan...','info');showNetBanner(true,'MENGHUBUNGKAN...');}
+}}if(category==='PNNetworkDownCategory'){pnReady=false;setChReady(false);showNetBanner(true,'JARINGAN TERPUTUS...');setSt('Jaringan terputus...','err');stopHB();if(!_isApproved)D('waitStatus').textContent='Koneksi terputus · Menghubungkan ulang...';}if(category==='PNReconnectedCategory'){pnReady=true;showNetBanner(false);if(window._appBlocked){setSt('App dimatikan admin','err');return;}if(_isApproved){setChReady(true);setSt('Terhubung kembali','ok');startHB();if(ch)bHello();else setTimeout(autoJoinChannel,700);}else{sendJoinRequest();}}}});pn.subscribe({channels:[LOBBY_CH,CMD_CH,'ht_init_'+ME]});setLCD('-','MENGHUBUNGKAN','info');setSt('Menghubungkan ke jaringan...','info');showNetBanner(true,'MENGHUBUNGKAN...');}
 function genId(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:5},()=>c[Math.floor(Math.random()*c.length)]).join('');}
 let _kaTimer=null,_bgAudioEl=null;
 // Silent WAV 1 detik — untuk keep audio session aktif di background Android
@@ -1196,6 +1244,7 @@ window.adm_login=function(){
   if(typeof _thisIsAdmin!=='undefined')_thisIsAdmin=true;
   const ws=document.getElementById('waitScreen');if(ws)ws.classList.remove('show');
   if(typeof setChReady==='function')setChReady(typeof pnReady!=='undefined'?pnReady:false);
+  if(typeof adminAutoEnter==='function')adminAutoEnter(false);
 };
 window.adm_logout=function(){
   aLoggedIn=false;
@@ -1228,6 +1277,7 @@ function aHandleMsg(m){
   if(!m.from)return;const pid=m.from,ts=Date.now();
   if(m.type==='heartbeat'||m.type==='join'){
     aUsers[pid]={name:m.name||pid,email:m.email||'',channel:m.channel||0,mode:m.mode||'normal',lastSeen:ts};
+    if(typeof ME!=='undefined'&&pid===ME){aUpdateUI();return;} // radio milik admin sendiri: bebas, tanpa ACC
     // Kalau app OFF → kick siapapun yang masih online
     if(!aAppOn){
       aSendCmd({type:'kick',target:pid,targetName:m.name||pid,reason:'Aplikasi dimatikan admin',from:'ADMIN'});
@@ -1238,6 +1288,8 @@ function aHandleMsg(m){
     if(isBanned){
       // Kirim ulang ban ke user yang coba reconnect
       aSendCmd({type:'ban',target:pid,targetName:m.name||pid,reason:'Diblokir',from:'ADMIN'});
+    } else if(!isApproved&&aAutoAcc){
+      aAutoApprove(pid,m.name||pid,m.email||'');
     } else if(!isApproved){
       if(!aPending[pid]){
         aPending[pid]={pid,name:m.name||pid,email:m.email||'',ts};
@@ -1265,6 +1317,7 @@ function aHandleMsg(m){
       const lch=aLockedChannels[pid];
       if(lch){setTimeout(()=>aSendCmd({type:'lock_ch',target:pid,targetName:m.name||pid,channel:lch,from:'ADMIN'}),1000);}
       return;}
+    if(aAutoAcc){aAutoApprove(pid,m.name||pid,m.email||'');return;}
     // Tidak ada di daftar ACC → cabut akses
     aSendCmd({type:'revoked',target:pid,targetName:m.name||pid,from:'ADMIN'});
     aToast('⚠ JOIN_VERIFY: '+m.name+' tidak di daftar ACC, dicabut');return;}
@@ -1274,9 +1327,11 @@ function aHandleMsg(m){
     const alreadyApproved=aApproved.find(a=>a.pid===pid && (!m.email || a.email===m.email));
     if(alreadyApproved){// kirim ulang ACC otomatis
       aSendCmd({type:'approved',target:pid,targetName:m.name||pid,from:'ADMIN'});
+      setTimeout(()=>aSendCmd({type:'ch_state',channels:aChEnabled2,from:'ADMIN'}),500);
       aToast('✅ Auto-ACC: '+m.name);return;}
     const alreadyBanned=aBans.find(b=>b.pid===pid||(m.email&&b.email===m.email));
     if(alreadyBanned){aSendCmd({type:'rejected',target:pid,targetName:m.name,reason:'Diblokir',from:'ADMIN'});return;}
+    if(aAutoAcc){aAutoApprove(pid,m.name||pid,m.email||'');return;}
     if(!aPending[pid]){aPending[pid]={pid,name:m.name||pid,email:m.email||'',ts};
       $('aPendBadge').textContent=Object.keys(aPending).length;$('aPendBadge').classList.add('show');
       aNotifRequest(m.name||pid);
@@ -1286,7 +1341,7 @@ function aHandleMsg(m){
 }
 function aRemoveStale(){const now=Date.now();let c=false;Object.keys(aUsers).forEach(p=>{const timeout=aUsers[p].mode==='standby'?300000:70000;if(now-aUsers[p].lastSeen>timeout){delete aUsers[p];c=true;}});if(c)aUpdateUI();}
 
-window.adm_approve=function(pid){const u=aPending[pid];if(!u)return;aSendCmd({type:'approved',target:pid,targetName:u.name,from:'ADMIN'});aApproved=aApproved.filter(a=>a.pid!==pid);aApproved.unshift({pid,name:u.name,email:u.email,accAt:new Date().toLocaleString('id-ID')});aSaveApproved();delete aPending[pid];const cnt=Object.keys(aPending).length;$('aPendBadge').textContent=cnt;if(!cnt)$('aPendBadge').classList.remove('show');aClearNotifBadge();aRenderPending();aRenderApproved();aUpdateStats();aToast('✅ DI-ACC: '+u.name);};
+window.adm_approve=function(pid){const u=aPending[pid];if(!u)return;aSendCmd({type:'approved',target:pid,targetName:u.name,from:'ADMIN'});setTimeout(()=>aSendCmd({type:'ch_state',channels:aChEnabled2,from:'ADMIN'}),500);aApproved=aApproved.filter(a=>a.pid!==pid);aApproved.unshift({pid,name:u.name,email:u.email,accAt:new Date().toLocaleString('id-ID')});aSaveApproved();delete aPending[pid];const cnt=Object.keys(aPending).length;$('aPendBadge').textContent=cnt;if(!cnt)$('aPendBadge').classList.remove('show');aClearNotifBadge();aRenderPending();aRenderApproved();aUpdateStats();aToast('✅ DI-ACC: '+u.name);};
 
 window.adm_reject=function(pid){const u=aPending[pid];if(!u)return;aSendCmd({type:'rejected',target:pid,targetName:u.name,reason:'Admin menolak permintaan',from:'ADMIN'});delete aPending[pid];const cnt=Object.keys(aPending).length;$('aPendBadge').textContent=cnt;if(!cnt)$('aPendBadge').classList.remove('show');aClearNotifBadge();aRenderPending();aUpdateStats();aToast('❌ TOLAK: '+u.name);};
 
@@ -1355,6 +1410,51 @@ window.adm_banApproved=function(pid,name){
   });
   setTimeout(()=>{$('aDlgOk').style.background='#200000';$('aDlgOk').style.color='#ff4444';},10);
 };
+
+// ══ ATURAN: MASUK OTOMATIS TANPA ACC ══
+const A_AUTOACC_KEY='ht_admin_autoacc_'+A_GID;
+let aAutoAcc=false;
+try{aAutoAcc=localStorage.getItem(A_AUTOACC_KEY)==='1';}catch(e){}
+function aApplyAutoAccUI(){
+  const knob=$('aAutoKnob'),dot=$('aAutoDot'),lbl=$('aAutoLbl'),txt=$('aAutoTxt');
+  if(!knob)return;
+  if(aAutoAcc){
+    knob.style.background='#1a5c00';knob.style.borderColor='#3a7800';
+    dot.style.marginLeft='auto';dot.style.marginRight='';dot.style.background='#aed000';
+    lbl.textContent='ON';lbl.style.color='#88cc44';
+    txt.textContent='Pengguna baru langsung masuk tanpa ACC (admin harus online)';
+  }else{
+    knob.style.background='#2a2a2a';knob.style.borderColor='#444';
+    dot.style.marginLeft='';dot.style.marginRight='auto';dot.style.background='#777';
+    lbl.textContent='OFF';lbl.style.color='#777';
+    txt.textContent='Pengguna baru harus di-ACC admin dulu';
+  }
+}
+function aAutoApprove(pid,name,email){
+  if(aBans.find(b=>b.pid===pid))return;
+  aApproved=aApproved.filter(a=>a.pid!==pid);
+  aApproved.unshift({pid,name,email,accAt:new Date().toLocaleString('id-ID')+' (otomatis)'});
+  aSaveApproved();
+  delete aPending[pid];
+  aSendCmd({type:'approved',target:pid,targetName:name,from:'ADMIN'});
+  setTimeout(()=>aSendCmd({type:'ch_state',channels:aChEnabled2,from:'ADMIN'}),500);
+  const lch=aLockedChannels[pid];
+  if(lch)setTimeout(()=>aSendCmd({type:'lock_ch',target:pid,targetName:name,channel:lch,from:'ADMIN'}),1000);
+  const cnt=Object.keys(aPending).length;$('aPendBadge').textContent=cnt;if(!cnt)$('aPendBadge').classList.remove('show');
+  aClearNotifBadge();aRenderPending();aRenderApproved();aUpdateStats();
+  aToast('✅ MASUK OTOMATIS: '+name);
+}
+window.adm_toggleAutoAcc=function(){
+  aAutoAcc=!aAutoAcc;
+  try{localStorage.setItem(A_AUTOACC_KEY,aAutoAcc?'1':'0');}catch(e){}
+  aApplyAutoAccUI();
+  if(aAutoAcc){
+    // ACC semua yang sedang menunggu
+    Object.values(aPending).forEach(u=>aAutoApprove(u.pid,u.name,u.email));
+    aToast('🔓 MASUK OTOMATIS: ON');
+  }else aToast('🔒 MASUK OTOMATIS: OFF · wajib ACC');
+};
+setTimeout(aApplyAutoAccUI,400);
 
 // ══ ON/OFF APLIKASI ══
 let aAppOn=true;
@@ -1427,7 +1527,7 @@ function aUpdateUI(){aUpdateStats();aRenderCh();aRenderUsers();aRenderPending();
 function aUpdateStats(){const arr=Object.values(aUsers);$('aSOnline').textContent=arr.length;$('aSPending').textContent=Object.keys(aPending).length;$('aSBanned').textContent=aBans.length;$('aBanCnt').textContent=aBans.length;$('aApvCnt').textContent=aApproved.length;}
 function aRenderCh(){const c={};for(let i=1;i<=9;i++)c[i]=0;Object.values(aUsers).forEach(u=>{if(u.channel>=1&&u.channel<=9)c[u.channel]++;});$('aChGrid').innerHTML=Array.from({length:9},(_,i)=>i+1).map(n=>{const on=aChEnabled2[n]!==false;return`<div class="a-ch ${c[n]>0&&on?'act':''}" style="${on?'':'opacity:.45;border-color:#440000;'}"><div class="a-ch-n" style="${on?'':'color:#442222;'}">${n}</div><div class="a-ch-c">${on?(c[n]>0?c[n]+' user':'kosong'):'NONAKTIF'}</div><button class="a-ch-tog${on?'':' off'}" onclick="adm_toggleCh(${n})">${on?'ON ✓':'OFF ✗'}</button></div>`;}).join('');}
 function aRenderUsers(){let filtered=Object.entries(aUsers);if(aFilter==='ch')filtered=filtered.filter(([,u])=>u.channel>0);if(!filtered.length){$('aUserList').innerHTML='<div class="a-empty">Tidak ada pengguna online</div>';return;}filtered.sort(([,a],[,b])=>(b.channel-a.channel)||(a.name.localeCompare(b.name)));$('aUserList').innerHTML=filtered.map(([pid,u])=>{const since=Math.round((Date.now()-u.lastSeen)/1000)+'s lalu';const chInfo=u.channel>0?'📡 CH '+u.channel+' · '+u.mode.toUpperCase():'⏳ Belum pilih channel';const emailRow=u.email?`<div class="a-uemail">✉ ${aEsc(u.email)}</div>`:'';const nm=aEsc(u.name);const muteBtn=u.muted?`<button class="a-ubtn a-uon" data-a="unmute" data-pid="${pid}" data-nm="${nm}" ontouchend="aBtnTouch(event)" onclick="aBtnTouch(event)">🔊 ON</button>`:`<button class="a-ubtn a-uoff" data-a="mute" data-pid="${pid}" data-nm="${nm}" ontouchend="aBtnTouch(event)" onclick="aBtnTouch(event)">🔇 OFF</button>`;const muteBar=u.muted?'<div style="font-size:9px;color:#ff4444;letter-spacing:1px;margin-top:2px;">🔇 MIKROFON DIKUNCI</div>':'';return`<div class="a-ucard${u.muted?' a-ucard-muted':''}"><div class="a-uav" style="${u.muted?'border-color:#663333;color:#cc4444;':''}">${u.name.charAt(0)}</div><div class="a-uinfo"><div class="a-uname">${nm}</div><div class="a-umeta">${chInfo}</div>${emailRow}${muteBar}<div class="a-uid">ID: ${pid} · ${since}</div></div><div class="a-uact">${muteBtn}<button class="a-ubtn a-ukick" data-a="kick" data-pid="${pid}" data-nm="${nm}" ontouchend="aBtnTouch(event)" onclick="aBtnTouch(event)">⚡ KICK</button><button class="a-ubtn a-uban" data-a="ban" data-pid="${pid}" data-nm="${nm}" ontouchend="aBtnTouch(event)" onclick="aBtnTouch(event)">🚫 BAN</button></div></div>`;}).join('');}
-function aRenderPending(){const entries=Object.values(aPending);$('aPendingList').innerHTML=entries.length?entries.map(u=>`<div class="a-pendcard"><div class="a-pend-av">${u.name.charAt(0)}</div><div class="a-pend-info"><div class="a-pend-name">${aEsc(u.name)}</div><div class="a-pend-email">✉ ${aEsc(u.email)}</div><div class="a-pend-id">ID: ${u.pid}</div></div><div class="a-pend-act"><button class="a-acc-btn" data-a="acc" data-pid="${u.pid}" data-nm="${aEsc(u.name)}" ontouchend="aBtnTouch(event)" onclick="aBtnTouch(event)">✅ ACC</button><button class="a-tolak-btn" data-a="tolak" data-pid="${u.pid}" data-nm="${aEsc(u.name)}" ontouchend="aBtnTouch(event)" onclick="aBtnTouch(event)">❌ TOLAK</button></div></div>`).join(''):'<div class="a-empty">Tidak ada permintaan masuk</div>';}
+function aRenderPending(){const entries=Object.values(aPending);$('aPendingList').innerHTML=entries.length?entries.map(u=>`<div class="a-pendcard"><div class="a-pend-av">${u.name.charAt(0)}</div><div class="a-pend-info"><div class="a-pend-name">${aEsc(u.name)}</div>${u.email?`<div class="a-pend-email">✉ ${aEsc(u.email)}</div>`:''}<div class="a-pend-id">ID: ${u.pid}</div></div><div class="a-pend-act"><button class="a-acc-btn" data-a="acc" data-pid="${u.pid}" data-nm="${aEsc(u.name)}" ontouchend="aBtnTouch(event)" onclick="aBtnTouch(event)">✅ ACC</button><button class="a-tolak-btn" data-a="tolak" data-pid="${u.pid}" data-nm="${aEsc(u.name)}" ontouchend="aBtnTouch(event)" onclick="aBtnTouch(event)">❌ TOLAK</button></div></div>`).join(''):'<div class="a-empty">Tidak ada permintaan masuk</div>';}
 function aRenderApproved(){$('aApvCnt').textContent=aApproved.length;$('aApvList').innerHTML=aApproved.length?aApproved.map(u=>{
   const onlineEntry=Object.entries(aUsers).find(([p,uu])=>p===u.pid||(u.email&&uu.email===u.email)||uu.name===u.name);
   const onlineData=onlineEntry?onlineEntry[1]:null;
@@ -1457,7 +1557,7 @@ function aRenderApproved(){$('aApvCnt').textContent=aApproved.length;$('aApvList
       <div class="a-apv-av${isMuted?' muted':''}">${u.name.charAt(0)}</div>
       <div class="a-apv-info">
         <div class="a-apv-name">${nm}${lockBadge}</div>
-        <div class="a-apv-meta">✉ ${aEsc(u.email||'-')} · ${u.accAt||''}</div>
+        <div class="a-apv-meta">${u.email?'✉ '+aEsc(u.email)+' · ':''}${u.accAt||''}</div>
         ${statusHtml}
       </div>
     </div>
@@ -1493,7 +1593,7 @@ function aNotifRequest(name){
     setTimeout(()=>ctx.close(),2000);
   }catch(e){}
   // 3. Badge merah di tombol admin (terlihat di layar radio)
-  const btn=document.getElementById('admBtn');
+  const btn=document.getElementById('logoTap')||document.getElementById('admBtn');
   if(btn){
     let badge=document.getElementById('admNotifBadge');
     if(!badge){badge=document.createElement('div');badge.id='admNotifBadge';badge.style.cssText='position:absolute;top:-5px;right:-5px;background:#ff2200;color:#fff;font-size:10px;font-weight:bold;font-family:Courier New,monospace;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:9999;animation:nblink .5s infinite;';btn.style.position='relative';btn.appendChild(badge);}
