@@ -360,7 +360,65 @@ body{background:#0d0d0d;min-height:100vh;display:flex;flex-direction:column;alig
 .a-dlg-ok.warn{background:#1a0800;border-color:#663300;color:#ff8844;}
 .a-dlg-reason{background:#030803;border:1px solid #1a3010;border-radius:6px;color:#aed000;font-family:'Courier New',monospace;font-size:12px;padding:10px;width:100%;outline:none;}
 .a-dlg-reason::placeholder{color:#1a3010;}
+
+/* ════ TAMPILAN BARU · gaya panel radio (hanya CSS, fungsi tidak diubah) ════ */
+:root{--ink:#e8eef7;--navy:#0c1422;--panel:#101c30;--edge:#243a5c;--amber:#ffb81c;--teal:#35e0cf;--red:#e0301e;--mute:#6f86a8;}
+body{background:radial-gradient(120% 70% at 50% 0%,#14233d 0%,#080d17 62%);font-family:'Chakra Petch','Segoe UI',system-ui,sans-serif;color:var(--ink);}
+.hdr,.lcd,.modewrap,#stbyNotice,#prmBar,.chgrid,.pttwrap,#chLockBar{max-width:380px;}
+.hdr h1{font-size:19px;font-weight:700;letter-spacing:2px;color:var(--ink);text-shadow:0 0 14px rgba(53,224,207,.35);}
+.hdr-name{font-size:11px;color:var(--teal);letter-spacing:1px;}
+.lcd{background:linear-gradient(180deg,#1a1405,#0e0b03);border:2px solid #7a5a12;border-radius:16px;padding:14px 16px 12px;box-shadow:inset 0 0 28px rgba(255,184,28,.08),0 8px 24px rgba(0,0,0,.45);}
+.lcd::before{display:none;}
+.lcd-lbl{font-size:12px;color:#b88a1e;letter-spacing:2px;font-weight:600;}
+#badge{font-size:12px;font-weight:700;letter-spacing:1px;padding:3px 12px;border-radius:8px;background:#12301f;color:#4fe08a;border:1px solid #1f6b3e;}
+#badge.stby{background:#2a2108;color:#e0b030;border-color:#6a5412;}
+#badge.tx{background:#3a0f0a;color:#ff5a44;border-color:#8a2418;}
+#badge.rx{background:#0a2a30;color:#35e0cf;border-color:#176a70;}
+#badge.load{background:#1f1a08;color:#e0a020;border-color:#5a4410;}
+#lcdNum{font-size:72px;font-weight:700;color:var(--amber);text-shadow:0 0 22px rgba(255,184,28,.45);letter-spacing:2px;margin:2px 0 4px;}
+#lcdNum.dim{color:#4a3a10;text-shadow:none;}
+#lcdSt{font-size:13px;letter-spacing:1px;color:#c9a24a;font-weight:600;}
+#lcdSt.ok{color:#4fe08a;}#lcdSt.err{color:#ff5a44;}#lcdSt.info{color:var(--amber);}
+#lcdSt.tx{color:#ff5a44;}#lcdSt.rx{color:var(--teal);}
+#lcdPeers{font-size:12px;color:#7a6a3a;}#lcdPeers.on{color:var(--teal);}
+.mbtn{height:52px;background:var(--panel);border:1.5px solid var(--edge);border-radius:14px;color:var(--mute);font-size:14px;font-weight:700;letter-spacing:1px;font-family:inherit;}
+.mbtn.an{background:linear-gradient(180deg,#0f3a3a,#0a2528);border-color:var(--teal);color:var(--teal);box-shadow:0 0 14px rgba(53,224,207,.18);}
+.mbtn.as{background:linear-gradient(180deg,#3a2a08,#241a05);border-color:var(--amber);color:var(--amber);box-shadow:0 0 14px rgba(255,184,28,.15);}
+#stbyNotice{background:#241a05;border-color:#6a5412;color:var(--amber);font-size:11px;border-radius:12px;}
+.chlbl{font-size:11px;color:var(--mute);letter-spacing:1.5px;font-weight:600;}
+.cbtn{height:58px;background:linear-gradient(180deg,#16263f,#101c30);border:1.5px solid var(--edge);border-radius:14px;color:#9db4d6;font-size:24px;font-weight:700;font-family:inherit;}
+.cbtn.act{background:linear-gradient(180deg,#0f3a3a,#0a2528);border-color:var(--teal);color:#fff;box-shadow:0 0 18px rgba(53,224,207,.3);}
+.cbtn.act::after{background:var(--teal);box-shadow:0 0 6px var(--teal);width:7px;height:7px;}
+#pttBtn{height:104px;font-family:inherit;font-size:22px;font-weight:700;letter-spacing:2px;border-radius:20px;background:linear-gradient(180deg,#e8412c,#8e1a0e);border:2px solid #ff7a62;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 8px 22px rgba(224,48,30,.35);}
+#pttBtn.act{background:linear-gradient(180deg,#ff6a44,#c8260e);border-color:#ffd0b0;box-shadow:0 0 34px rgba(255,90,50,.65);}
+#pttBtn.dis{background:#141d2d;border-color:#243a5c;color:#455a7a;box-shadow:none;}
+.ptthint{font-size:11px;color:var(--mute);letter-spacing:1px;}
+#prmBar{background:var(--panel);border-color:var(--edge);border-radius:12px;}
+.prm-lbl{font-size:11px;color:#9db4d6;letter-spacing:1px;}
+
+/* ════ S-METER & KNOB ════ */
+#txWrap,#rxWrap{display:none!important;}
+#smeter{width:100%;max-width:380px;background:var(--panel);border:1.5px solid var(--edge);border-radius:14px;padding:10px 12px 8px;margin-bottom:12px;}
+.smtop{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:var(--mute);letter-spacing:1.5px;font-weight:600;}
+.smtop b{font-size:17px;color:var(--amber);letter-spacing:1px;}
+.smscale{display:flex;justify-content:space-between;margin:4px 0 3px 34px;font-size:9px;color:#8aa0c4;font-style:normal;}
+.smscale i{font-style:normal;}
+.smrow{display:flex;align-items:center;gap:8px;margin-top:4px;}
+.smrow em{width:26px;font-style:normal;font-size:10px;color:var(--mute);font-weight:700;}
+.seg{flex:1;display:flex;gap:2px;height:11px;}
+.seg i{flex:1;border-radius:2px;background:#1b2a44;transition:background .05s;}
+.seg i.on{background:#35e0a0;box-shadow:0 0 5px rgba(53,224,160,.5);}
+.seg i.hot.on{background:#ff4a38;box-shadow:0 0 5px rgba(255,74,56,.5);}
+#knob{position:relative;width:230px;height:230px;margin:0 auto 12px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;}
+#knob.off{opacity:.35;pointer-events:none;}
+#knobDial{position:absolute;inset:34px;border-radius:50%;background:conic-gradient(from 20deg,#6b7a94,#cfd8e8,#8593ad,#e4ebf7,#6b7a94,#b9c4d8,#7d8ba5,#6b7a94);box-shadow:0 10px 26px rgba(0,0,0,.6),inset 0 0 0 3px #2a3a58;transition:transform .12s ease-out;}
+#knobDial::before{content:'';position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2b3a58,#0b1220 70%);box-shadow:inset 0 3px 8px rgba(0,0,0,.7);}
+#knobDial u{position:absolute;left:50%;top:7px;width:5px;height:26px;margin-left:-2.5px;border-radius:3px;background:var(--teal);box-shadow:0 0 10px var(--teal);}
+#knobCap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;font-weight:700;letter-spacing:2px;color:#4d6286;pointer-events:none;}
+.ktick{position:absolute;transform:translate(-50%,-50%);font-size:16px;font-weight:700;color:#7f95b8;pointer-events:none;}
+.ktick.cur{color:var(--teal);text-shadow:0 0 10px var(--teal);font-size:19px;}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
@@ -459,6 +517,13 @@ body{background:#0d0d0d;min-height:100vh;display:flex;flex-direction:column;alig
   <div id="lcdPeers">Menghubungkan ke jaringan...</div>
 </div>
 
+<div id="smeter">
+  <div class="smtop"><span>S-METER</span><b id="smTxt">S0</b></div>
+  <div class="smscale"><i>1</i><i>3</i><i>5</i><i>7</i><i>9</i><i>+20</i><i>+40</i><i>+60</i></div>
+  <div class="smrow"><em>RX</em><div class="seg" id="smSeg"></div></div>
+  <div class="smrow"><em>MIC</em><div class="seg" id="mcSeg"></div></div>
+</div>
+<div id="knob" title="Putar untuk ganti channel"><div id="knobDial"><u></u></div><div id="knobCap">CH</div></div>
 <div class="modewrap">
   <button class="mbtn an" id="btnN" onclick="doMode('normal')">📶 NORMAL</button>
   <button class="mbtn"    id="btnS" onclick="doMode('standby')">💤 STANDBY</button>
@@ -769,22 +834,35 @@ function speak(text,cb){const done=()=>{try{if(cb)cb();}catch(e){}};try{if(windo
 // safeSpeak: otomatis fallback ke callback jika speechSynthesis tidak tersedia (Android WebView)
 function safeSpeak(text,cb){
   if(typeof _prmOn!=='undefined'&&!_prmOn){if(cb)setTimeout(cb,300);return;}
-  try{
-    if(window.speechSynthesis&&typeof window.speechSynthesis.speak==='function'){
-      let started=false;
-      const u=new SpeechSynthesisUtterance(text);
-      u.lang='id-ID';u.rate=.88;u.pitch=1.15;u.volume=1;
-      u.onstart=()=>{started=true;};
-      u.onend=()=>{if(cb)cb();};
-      u.onerror=()=>{if(cb)cb();};
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(u);
-      // Jika speechSynthesis tidak mulai dalam 2.5 detik -> WebView -> langsung cb
-      setTimeout(()=>{if(!started){window.speechSynthesis.cancel();if(cb)cb();}},2500);
-      return;
-    }
-  }catch(e){}
-  if(cb)setTimeout(cb,300);
+  let finished=false,fb=false;
+  const done=()=>{if(finished)return;finished=true;try{if(cb)cb();}catch(e){}};
+  // Cadangan: suara online (butuh internet) bila suara bawaan HP tidak mau bunyi
+  const viaUrl=()=>{if(fb)return;fb=true;try{const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=id&q='+encodeURIComponent(text));a.volume=1;a.onended=done;a.onerror=done;a.play().then(()=>setTimeout(done,14000)).catch(done);}catch(e){done();}};
+  const ss=window.speechSynthesis;
+  if(!ss||typeof ss.speak!=='function'){viaUrl();return;}
+  let started=false;
+  const go=()=>{
+    try{
+      ss.cancel();
+      setTimeout(()=>{
+        try{
+          const u=new SpeechSynthesisUtterance(text);
+          u.lang='id-ID';u.rate=.9;u.pitch=1.1;u.volume=1;
+          const vv=ss.getVoices();
+          const v=vv.find(x=>/id[-_]ID/i.test(x.lang))||vv.find(x=>/^id/i.test(x.lang));
+          if(v)u.voice=v;
+          u.onstart=()=>{started=true;};
+          u.onend=done;
+          u.onerror=()=>{if(started)done();else viaUrl();};
+          if(ss.paused)ss.resume();
+          ss.speak(u);
+          setTimeout(()=>{if(!started){try{ss.cancel();}catch(e){}viaUrl();}},2200);
+        }catch(e){viaUrl();}
+      },150);
+    }catch(e){viaUrl();}
+  };
+  if(ss.getVoices().length)go();
+  else{let g=false;const once=()=>{if(g)return;g=true;go();};try{ss.addEventListener('voiceschanged',once,{once:true});}catch(e){}setTimeout(once,700);}
 }
 function sendHB(){if(!pn||!NAME)return;pn.publish({channel:LOBBY_CH,message:{type:'heartbeat',from:ME,name:NAME,email:_userEmail,channel:ch||0,mode:mode,ts:Date.now()}}).catch(()=>{});}
 function startHB(){stopHB();sendHB();hbTimer=setInterval(sendHB,mode==='standby'?15000:20000);if(isOn&&!_kaTimer)startKeepAlive();}
@@ -852,7 +930,7 @@ function doKick(r){stopHB();sendBye();if(isTX)pttOFF(null);if(mic)mic.getAudioTr
 function doBan(r){localStorage.setItem('ht_banned_'+GID,'1');stopHB();sendBye();if(isTX)pttOFF(null);if(mic)mic.getAudioTracks().forEach(t=>t.enabled=false);Object.keys(peers).forEach(killPeer);if(pn){try{pn.unsubscribeAll();}catch(e){}}relWL();D('kickOverlay').classList.remove('show');D('blockedScreen').classList.add('show');dbg('BANNED');}
 function pwrOff(){
   if(!isOn)return;
-  ensureActx();
+  ensureActx();try{forceUnlockAudio();}catch(e){}
   isOn=false;stopHB();stopKeepAlive();sendBye();
   if(isTX)pttOFF(null);
   if(mic)mic.getAudioTracks().forEach(t=>t.enabled=false);
@@ -872,7 +950,7 @@ function pwrOff(){
 }
 function pwrOn(){
   if(isOn)return;
-  ensureActx();
+  ensureActx();try{forceUnlockAudio();}catch(e){}
   isOn=true;
   D('offOverlay').classList.remove('show');D('pwrBtn').classList.add('on');
   if(actx&&actx.state==='suspended')actx.resume();
@@ -1149,6 +1227,37 @@ function stopKeepAlive(){
   stopBgAudio();
 }
 window.addEventListener('beforeunload',()=>{stopHB();sendBye();});
+
+function initRadioUI(){
+  const sRow=D('smSeg'),mRow=D('mcSeg'),N=26;
+  for(let i=0;i<N;i++)[sRow,mRow].forEach(r=>{const e=document.createElement('i');if(i>=16)e.className='hot';r.appendChild(e);});
+  let sv=0,mv=0;
+  const lvl=id=>parseFloat(D(id).style.width)||0;
+  const paint=(row,v)=>{const k=Math.round(v/100*N),c=row.children;for(let i=0;i<N;i++)c[i].classList.toggle('on',i<k);};
+  (function loop(){
+    sv=Math.max(lvl('rxFill'),sv*0.88);mv=Math.max(lvl('txFill'),mv*0.88);
+    if(sv<1)sv=0;if(mv<1)mv=0;
+    paint(sRow,sv);paint(mRow,mv);
+    D('smTxt').textContent=sv<1?'S0':(sv<=60?'S'+Math.max(1,Math.round(sv/60*9)):'S9+'+Math.round((sv-60)/40*60)+'dB');
+    requestAnimationFrame(loop);
+  })();
+  // KNOB: putar untuk pilih channel (hanya channel yang tidak dikunci admin)
+  const kn=D('knob'),kd=D('knobDial'),MIN=-135,MAX=135;let allowed=[],drag=false,lastI=-1;
+  const angOf=(i,n)=>n<2?0:MIN+(MAX-MIN)*i/(n-1);
+  const setAng=a=>{kd.style.transform='rotate('+a+'deg)';};
+  function calc(){const a=[];if(!_chSynced&&!_thisIsAdmin)return a;if(_lockedCh>0&&!_thisIsAdmin)return a;for(let n=1;n<=9;n++)if(_thisIsAdmin||_chEnabled[n]!==false)a.push(n);return a;}
+  function ticks(){kn.querySelectorAll('.ktick').forEach(e=>e.remove());allowed.forEach((n,i)=>{const t=document.createElement('span'),a=angOf(i,allowed.length)*Math.PI/180;t.className='ktick';t.textContent=n;t.dataset.n=n;t.style.left=(50+43*Math.sin(a))+'%';t.style.top=(50-43*Math.cos(a))+'%';kn.appendChild(t);});}
+  function sync(){const na=calc();if(na.join()!==allowed.join()){allowed=na;ticks();}kn.classList.toggle('off',!allowed.length);kn.querySelectorAll('.ktick').forEach(t=>t.classList.toggle('cur',+t.dataset.n===ch));if(!drag){const i=allowed.indexOf(ch);setAng(i>=0?angOf(i,allowed.length):MIN-18);}}
+  const pos=e=>{const r=kn.getBoundingClientRect();return Math.max(MIN,Math.min(MAX,Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI));};
+  const idx=a=>allowed.length<2?0:Math.round((a-MIN)/(MAX-MIN)*(allowed.length-1));
+  const move=e=>{const i=idx(pos(e));setAng(angOf(i,allowed.length));if(i!==lastI){lastI=i;try{navigator.vibrate&&navigator.vibrate(8);}catch(x){}kn.querySelectorAll('.ktick').forEach(t=>t.classList.toggle('cur',+t.dataset.n===allowed[i]));}};
+  kn.addEventListener('pointerdown',e=>{if(!allowed.length)return;drag=true;lastI=-1;try{kn.setPointerCapture(e.pointerId);}catch(x){}move(e);e.preventDefault();});
+  kn.addEventListener('pointermove',e=>{if(drag)move(e);});
+  kn.addEventListener('pointerup',e=>{if(!drag)return;drag=false;const n=allowed[idx(pos(e))];if(n)doCh(n);setTimeout(sync,300);});
+  kn.addEventListener('pointercancel',()=>{drag=false;sync();});
+  setInterval(sync,250);sync();
+}
+initRadioUI();
 applyChLock(); // sembunyikan channel sejak awal (pakai data tersimpan / tunggu data admin)
 </script>
 
