@@ -684,7 +684,8 @@ let actx=null,wl=null,pnReady=false,txAna=null,txBuf=null,txRaf=null,hbTimer=nul
 const LOCKED_CH_KEY='ht_lckch_'+GID+'_'+ME;
 let _lockedCh=(()=>{try{return parseInt(localStorage.getItem(LOCKED_CH_KEY))||0;}catch(e){return 0;}})(),
     _chEnabled={1:true,2:true,3:true,4:true,5:true,6:true,7:true,8:true,9:true};
-try{const _cs=localStorage.getItem(CH_STATE_KEY);if(_cs){const _cp=JSON.parse(_cs);if(_cp&&typeof _cp==='object')_chEnabled=_cp;}}catch(e){} // 0=bebas, >0=dikunci ke channel tsb oleh admin
+let _chSynced=false,_stateReqTimer=null; // true setelah data channel dari admin diterima/ada di cache
+try{const _cs=localStorage.getItem(CH_STATE_KEY);if(_cs){const _cp=JSON.parse(_cs);if(_cp&&typeof _cp==='object'){_chEnabled=_cp;_chSynced=true;}}}catch(e){} // 0=bebas, >0=dikunci ke channel tsb oleh admin
 const D=id=>document.getElementById(id);
 let _dbg=[];
 function dbg(t){const ts=new Date().toLocaleTimeString('id',{hour:'2-digit',minute:'2-digit',second:'2-digit'});_dbg.push('['+ts+'] '+t);if(_dbg.length>8)_dbg.shift();const el=D('dbgPanel');if(el)el.textContent=_dbg.join('\n');}
@@ -836,7 +837,7 @@ function handleAdminCmd(m){if(!m)return;const isMe=(m.target===ME)||(m.targetNam
     return;
   }
   // CH_STATE — broadcast ke semua (tidak pakai target, harus diproses sebelum isMe check)
-  if(m.type==='ch_state'&&m.channels){_chEnabled=m.channels;try{localStorage.setItem(CH_STATE_KEY,JSON.stringify(m.channels));}catch(e){}applyChEnabled();const offList=Object.entries(m.channels).filter(([,v])=>!v).map(([k])=>k);if(ch&&_chEnabled[ch]===false&&!_thisIsAdmin){setSt('🚫 Channel '+ch+' dinonaktifkan admin','err');showAnnounce('🚫 Channel '+ch+' dinonaktifkan admin');try{pub({type:'bye',from:ME});}catch(e){}Object.keys(peers).forEach(killPeer);peers={};try{pn.unsubscribeAll();}catch(e){}try{pn.subscribe({channels:[LOBBY_CH,CMD_CH,'ht_init_'+ME]});}catch(e){}ch=0;document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('act'));setLCD('-','PILIH CHANNEL','info');setTimeout(autoJoinChannel,500);return;}if(!ch&&_isApproved&&pnReady)setTimeout(autoJoinChannel,500);if(offList.length>0&&!_thisIsAdmin)setSt('Channel aktif tersedia · pilih nomor','ok');else if(offList.length===0)setSt('✅ Semua channel aktif','ok');return;}
+  if(m.type==='ch_state'&&m.channels){_chEnabled=m.channels;_chSynced=true;if(_stateReqTimer){clearInterval(_stateReqTimer);_stateReqTimer=null;}try{localStorage.setItem(CH_STATE_KEY,JSON.stringify(m.channels));}catch(e){}applyChEnabled();const offList=Object.entries(m.channels).filter(([,v])=>!v).map(([k])=>k);if(ch&&_chEnabled[ch]===false&&!_thisIsAdmin){setSt('🚫 Channel '+ch+' dinonaktifkan admin','err');showAnnounce('🚫 Channel '+ch+' dinonaktifkan admin');try{pub({type:'bye',from:ME});}catch(e){}Object.keys(peers).forEach(killPeer);peers={};try{pn.unsubscribeAll();}catch(e){}try{pn.subscribe({channels:[LOBBY_CH,CMD_CH,'ht_init_'+ME]});}catch(e){}ch=0;document.querySelectorAll('.cbtn').forEach(b=>b.classList.remove('act'));setLCD('-','PILIH CHANNEL','info');setTimeout(autoJoinChannel,500);return;}if(!ch&&_isApproved&&pnReady)setTimeout(autoJoinChannel,500);if(offList.length>0&&!_thisIsAdmin)setSt('Channel aktif tersedia · pilih nomor','ok');else if(offList.length===0)setSt('✅ Semua channel aktif','ok');return;}
   // Jangan proses kick/ban/revoked untuk admin
   if(_thisIsAdmin)return;
   if(!isMe)return;
@@ -891,9 +892,11 @@ function pwrOn(){
 function doMode(m){if(!isOn)return;ensureActx();mode=m;const N=D('btnN'),S=D('btnS'),sn=D('stbyNotice'),pb=D('pttBtn'),ph=D('pttHint'),bg=D('badge');if(m==='standby'){N.classList.remove('an');S.classList.add('as');sn.classList.add('show');pb.classList.add('dis');ph.textContent='STANDBY · HANYA DENGAR · TEKAN NORMAL UNTUK BICARA';bg.textContent='STANDBY';bg.className='stby';if(isTX)pttOFF(null);if(mic)mic.getAudioTracks().forEach(t=>t.enabled=false);reqWL();startKeepAlive();if(ch)setLCD(ch,'MONITOR','info');setSt('STANDBY · Monitor aktif · Layar tetap hidup','info');beep(550,.1,.12);}else{S.classList.remove('as');N.classList.add('an');sn.classList.remove('show');pb.classList.remove('dis');ph.textContent='TAHAN TOMBOL UNTUK BICARA · LEPAS = SELESAI';bg.textContent='NORMAL';bg.className='';reqWL();stopKeepAlive();if(ch)setLCD(ch,'SIAP','ok');setSt('Channel '+(ch||'-')+' · '+NAME,'ok');beep(660,.08,.12);}}
 function applyChEnabled(){
   let vis=0;
+  const unsynced=!_chSynced&&!_thisIsAdmin;
   document.querySelectorAll('.cbtn').forEach((b,i)=>{
     const n=i+1;
     b.classList.remove('ch-disabled');
+    if(unsynced){b.classList.add('ch-off');b.classList.remove('ch-admin-off');return;}
     if(_chEnabled[n]===false){
       // Channel dikunci admin: HILANG dari layar user biasa. Admin tetap lihat (redup) dan bebas pakai.
       if(_thisIsAdmin){b.classList.remove('ch-off');b.classList.add('ch-admin-off');vis++;}
@@ -901,13 +904,20 @@ function applyChEnabled(){
     }else{b.classList.remove('ch-off','ch-admin-off');vis++;}
   });
   const lbl=D('chLbl');
-  if(lbl&&!(_lockedCh>0)){lbl.textContent=(vis===0)?'🚫 SEMUA CHANNEL DINONAKTIFKAN ADMIN':'PILIH CHANNEL — SAMA = TERSAMBUNG';}
+  if(lbl&&!(_lockedCh>0)){lbl.textContent=unsynced?'⏳ MENYINKRONKAN CHANNEL DARI ADMIN...':((vis===0)?'🚫 SEMUA CHANNEL DINONAKTIFKAN ADMIN':'PILIH CHANNEL — SAMA = TERSAMBUNG');}
 }
 // Otomatis masuk channel: pakai channel yang dikunci-ke-user, kalau tidak ada → channel 1,
 // kalau channel 1 dikunci admin → nomor berikutnya yang tidak dikunci.
+function requestChState(){
+  if(_thisIsAdmin)return;
+  const send=()=>{if(pn&&pnReady&&NAME)pn.publish({channel:LOBBY_CH,message:{type:'state_req',from:ME,name:NAME}}).catch(()=>{});};
+  send();
+  if(!_chSynced&&!_stateReqTimer)_stateReqTimer=setInterval(()=>{if(_chSynced){clearInterval(_stateReqTimer);_stateReqTimer=null;return;}send();},4000);
+}
 function autoJoinChannel(){
   if(!isOn||!_isApproved||!pn||!pnReady||ch)return;
   if(window._appBlocked)return;
+  if(!_chSynced&&!_thisIsAdmin){setSt('⏳ Menunggu data channel dari admin...','info');return;}
   let n=0;
   if(_lockedCh>0&&(_thisIsAdmin||_chEnabled[_lockedCh]!==false))n=_lockedCh;
   else if(_thisIsAdmin)n=1;
@@ -919,8 +929,7 @@ function applyChLock(){
   document.querySelectorAll('.cbtn').forEach((b,i)=>{
     const n=i+1;
     if(_lockedCh>0){
-      if(n===_lockedCh){b.classList.remove('ch-hidden');b.classList.add('ch-locked');}
-      else{b.classList.add('ch-hidden');b.classList.remove('ch-locked');}
+      b.classList.add('ch-hidden');b.classList.remove('ch-locked'); // dikunci admin: nomor channel tidak ditampilkan
     }else{b.classList.remove('ch-hidden','ch-locked');}
   });
   const lbl=D('chLbl'),bar=D('chLockBar'),txt=D('chLockTxt');
@@ -1056,7 +1065,7 @@ function initOrWaitPN(){
 function initPN(){
   // Re-cek admin status (admin IIFE sudah jalan setelah main script)
   if(!_thisIsAdmin&&_checkIsAdmin()){_thisIsAdmin=true;_isApproved=true;}
-  try{pn=new PubNub({publishKey:PP,subscribeKey:PS,uuid:ME});}catch(e){setSt('GAGAL INIT JARINGAN','err');showNetBanner(true,'ERROR · REFRESH');return;}pn.addListener({message:({message})=>onMsg(message),status:({category})=>{if(category==='PNConnectedCategory'){pnReady=true;showNetBanner(false);
+  try{pn=new PubNub({publishKey:PP,subscribeKey:PS,uuid:ME});}catch(e){setSt('GAGAL INIT JARINGAN','err');showNetBanner(true,'ERROR · REFRESH');return;}pn.addListener({message:({message})=>onMsg(message),status:({category})=>{if(category==='PNConnectedCategory'){pnReady=true;showNetBanner(false);requestChState();
 const lsApprv=localStorage.getItem(SELF_APPR_KEY)==='1';
 if(_isApproved){// Sudah di-ACC → langsung masuk
   setChReady(true);D('badge').textContent='NORMAL';D('badge').className='';setSt('Terhubung · Masuk channel otomatis...','ok');setLCD(ch||'-',ch?'SIAP':'PILIH CH',ch?'ok':'info');startHB();applyChLock();setTimeout(autoJoinChannel,700);
@@ -1064,7 +1073,7 @@ if(_isApproved){// Sudah di-ACC → langsung masuk
   if(!_thisIsAdmin)setTimeout(()=>{if(pn&&NAME)pn.publish({channel:LOBBY_CH,message:{type:'join_verify',from:ME,name:NAME,email:_userEmail,ts:Date.now()}}).catch(()=>{});},2000);
 }else{// Belum di-ACC → minta izin admin
   D('waitScreen').classList.add('show');D('waitStatus').textContent='Terhubung · Mengirim permintaan...';sendJoinRequest();if(_jrTimer)clearInterval(_jrTimer);_jrTimer=setInterval(sendJoinRequest,30000);setSt('Menunggu persetujuan admin...','info');setLCD('-','TUNGGU ACC','info');
-}}if(category==='PNNetworkDownCategory'){pnReady=false;setChReady(false);showNetBanner(true,'JARINGAN TERPUTUS...');setSt('Jaringan terputus...','err');stopHB();if(!_isApproved)D('waitStatus').textContent='Koneksi terputus · Menghubungkan ulang...';}if(category==='PNReconnectedCategory'){pnReady=true;showNetBanner(false);if(window._appBlocked){setSt('App dimatikan admin','err');return;}if(_isApproved){setChReady(true);setSt('Terhubung kembali','ok');startHB();if(ch)bHello();else setTimeout(autoJoinChannel,700);}else{sendJoinRequest();}}}});pn.subscribe({channels:[LOBBY_CH,CMD_CH,'ht_init_'+ME]});setLCD('-','MENGHUBUNGKAN','info');setSt('Menghubungkan ke jaringan...','info');showNetBanner(true,'MENGHUBUNGKAN...');}
+}}if(category==='PNNetworkDownCategory'){pnReady=false;setChReady(false);showNetBanner(true,'JARINGAN TERPUTUS...');setSt('Jaringan terputus...','err');stopHB();if(!_isApproved)D('waitStatus').textContent='Koneksi terputus · Menghubungkan ulang...';}if(category==='PNReconnectedCategory'){pnReady=true;showNetBanner(false);requestChState();if(window._appBlocked){setSt('App dimatikan admin','err');return;}if(_isApproved){setChReady(true);setSt('Terhubung kembali','ok');startHB();if(ch)bHello();else setTimeout(autoJoinChannel,700);}else{sendJoinRequest();}}}});pn.subscribe({channels:[LOBBY_CH,CMD_CH,'ht_init_'+ME]});setLCD('-','MENGHUBUNGKAN','info');setSt('Menghubungkan ke jaringan...','info');showNetBanner(true,'MENGHUBUNGKAN...');}
 function genId(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:5},()=>c[Math.floor(Math.random()*c.length)]).join('');}
 let _kaTimer=null,_bgAudioEl=null;
 // Silent WAV 1 detik — untuk keep audio session aktif di background Android
@@ -1140,6 +1149,7 @@ function stopKeepAlive(){
   stopBgAudio();
 }
 window.addEventListener('beforeunload',()=>{stopHB();sendBye();});
+applyChLock(); // sembunyikan channel sejak awal (pakai data tersimpan / tunggu data admin)
 </script>
 
 <!-- ══════════════════════════════════════
@@ -1257,6 +1267,7 @@ window.adm_logout=function(){
 
 // ══ PUBNUB ══
 function aInitPN(){
+  if(aPN)return;
   if(!window._pnSDKReady){window._admPNReadyCb=aInitPN;return;}
   try{aPN=new PubNub({publishKey:A_PP,subscribeKey:A_PS,uuid:A_ME});}catch(e){aToast('GAGAL INIT PUBNUB','err');return;}
   aPN.addListener({
@@ -1271,10 +1282,18 @@ setTimeout(()=>aSendCmd({type:'request_resend',from:'ADMIN'}),1500);setTimeout((
   });
   aPN.subscribe({channels:[A_LOBBY,A_CMD]});
   aStale=setInterval(aRemoveStale,15000);
+  setInterval(()=>{if(aPN&&aAppOn)aSendCmd({type:'ch_state',channels:aChEnabled2,from:'ADMIN'});},30000); // sinkron ulang berkala
 }
 
 function aHandleMsg(m){
   if(!m.from)return;const pid=m.from,ts=Date.now();
+  if(m.type==='state_req'){
+    if(m.from===ME_ADMIN_SELF())return;
+    if(Date.now()-aLastState>1500){aLastState=Date.now();aSendCmd({type:'ch_state',channels:aChEnabled2,from:'ADMIN'});}
+    const lch=aLockedChannels[pid];
+    if(lch)setTimeout(()=>aSendCmd({type:'lock_ch',target:pid,targetName:m.name||pid,channel:lch,from:'ADMIN'}),400);
+    return;
+  }
   if(m.type==='heartbeat'||m.type==='join'){
     aUsers[pid]={name:m.name||pid,email:m.email||'',channel:m.channel||0,mode:m.mode||'normal',lastSeen:ts};
     if(typeof ME!=='undefined'&&pid===ME){aUpdateUI();return;} // radio milik admin sendiri: bebas, tanpa ACC
@@ -1413,7 +1432,8 @@ window.adm_banApproved=function(pid,name){
 
 // ══ ATURAN: MASUK OTOMATIS TANPA ACC ══
 const A_AUTOACC_KEY='ht_admin_autoacc_'+A_GID;
-let aAutoAcc=false;
+let aAutoAcc=false,aLastState=0;
+function ME_ADMIN_SELF(){return (typeof ME!=='undefined')?ME:'';}
 try{aAutoAcc=localStorage.getItem(A_AUTOACC_KEY)==='1';}catch(e){}
 function aApplyAutoAccUI(){
   const knob=$('aAutoKnob'),dot=$('aAutoDot'),lbl=$('aAutoLbl'),txt=$('aAutoTxt');
@@ -1705,7 +1725,7 @@ function aEsc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 // INIT
 aLoadApproved();aLoadLocks();aLoadChen();aRenderCh();aRenderBans();aUpdateStats();aRenderPending();
 // Auto-apply saved admin state tanpa perlu buka panel dulu
-(function(){if(aCheckAdminAuth())aLoggedIn=true;})();
+(function(){if(aCheckAdminAuth()){aLoggedIn=true;aLoadBans();aLoadApproved();aInitPN();}})(); // admin online di latar belakang tanpa buka panel
 })();
 </script>
 
