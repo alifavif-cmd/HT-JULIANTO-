@@ -409,14 +409,6 @@ body{background:radial-gradient(120% 70% at 50% 0%,#14233d 0%,#080d17 62%);font-
 .seg i{flex:1;border-radius:2px;background:#1b2a44;transition:background .05s;}
 .seg i.on{background:#35e0a0;box-shadow:0 0 5px rgba(53,224,160,.5);}
 .seg i.hot.on{background:#ff4a38;box-shadow:0 0 5px rgba(255,74,56,.5);}
-#knob{position:relative;width:230px;height:230px;margin:0 auto 12px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:grab;}
-#knob.off{opacity:.35;pointer-events:none;}
-#knobDial{position:absolute;inset:34px;border-radius:50%;background:conic-gradient(from 20deg,#6b7a94,#cfd8e8,#8593ad,#e4ebf7,#6b7a94,#b9c4d8,#7d8ba5,#6b7a94);box-shadow:0 10px 26px rgba(0,0,0,.6),inset 0 0 0 3px #2a3a58;transition:transform .12s ease-out;}
-#knobDial::before{content:'';position:absolute;inset:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2b3a58,#0b1220 70%);box-shadow:inset 0 3px 8px rgba(0,0,0,.7);}
-#knobDial u{position:absolute;left:50%;top:7px;width:5px;height:26px;margin-left:-2.5px;border-radius:3px;background:var(--teal);box-shadow:0 0 10px var(--teal);}
-#knobCap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:13px;font-weight:700;letter-spacing:2px;color:#4d6286;pointer-events:none;}
-.ktick{position:absolute;transform:translate(-50%,-50%);font-size:16px;font-weight:700;color:#7f95b8;pointer-events:none;}
-.ktick.cur{color:var(--teal);text-shadow:0 0 10px var(--teal);font-size:19px;}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -523,7 +515,6 @@ body{background:radial-gradient(120% 70% at 50% 0%,#14233d 0%,#080d17 62%);font-
   <div class="smrow"><em>RX</em><div class="seg" id="smSeg"></div></div>
   <div class="smrow"><em>MIC</em><div class="seg" id="mcSeg"></div></div>
 </div>
-<div id="knob" title="Putar untuk ganti channel"><div id="knobDial"><u></u></div><div id="knobCap">CH</div></div>
 <div class="modewrap">
   <button class="mbtn an" id="btnN" onclick="doMode('normal')">📶 NORMAL</button>
   <button class="mbtn"    id="btnS" onclick="doMode('standby')">💤 STANDBY</button>
@@ -1241,21 +1232,6 @@ function initRadioUI(){
     D('smTxt').textContent=sv<1?'S0':(sv<=60?'S'+Math.max(1,Math.round(sv/60*9)):'S9+'+Math.round((sv-60)/40*60)+'dB');
     requestAnimationFrame(loop);
   })();
-  // KNOB: putar untuk pilih channel (hanya channel yang tidak dikunci admin)
-  const kn=D('knob'),kd=D('knobDial'),MIN=-135,MAX=135;let allowed=[],drag=false,lastI=-1;
-  const angOf=(i,n)=>n<2?0:MIN+(MAX-MIN)*i/(n-1);
-  const setAng=a=>{kd.style.transform='rotate('+a+'deg)';};
-  function calc(){const a=[];if(!_chSynced&&!_thisIsAdmin)return a;if(_lockedCh>0&&!_thisIsAdmin)return a;for(let n=1;n<=9;n++)if(_thisIsAdmin||_chEnabled[n]!==false)a.push(n);return a;}
-  function ticks(){kn.querySelectorAll('.ktick').forEach(e=>e.remove());allowed.forEach((n,i)=>{const t=document.createElement('span'),a=angOf(i,allowed.length)*Math.PI/180;t.className='ktick';t.textContent=n;t.dataset.n=n;t.style.left=(50+43*Math.sin(a))+'%';t.style.top=(50-43*Math.cos(a))+'%';kn.appendChild(t);});}
-  function sync(){const na=calc();if(na.join()!==allowed.join()){allowed=na;ticks();}kn.classList.toggle('off',!allowed.length);kn.querySelectorAll('.ktick').forEach(t=>t.classList.toggle('cur',+t.dataset.n===ch));if(!drag){const i=allowed.indexOf(ch);setAng(i>=0?angOf(i,allowed.length):MIN-18);}}
-  const pos=e=>{const r=kn.getBoundingClientRect();return Math.max(MIN,Math.min(MAX,Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI));};
-  const idx=a=>allowed.length<2?0:Math.round((a-MIN)/(MAX-MIN)*(allowed.length-1));
-  const move=e=>{const i=idx(pos(e));setAng(angOf(i,allowed.length));if(i!==lastI){lastI=i;try{navigator.vibrate&&navigator.vibrate(8);}catch(x){}kn.querySelectorAll('.ktick').forEach(t=>t.classList.toggle('cur',+t.dataset.n===allowed[i]));}};
-  kn.addEventListener('pointerdown',e=>{if(!allowed.length)return;drag=true;lastI=-1;try{kn.setPointerCapture(e.pointerId);}catch(x){}move(e);e.preventDefault();});
-  kn.addEventListener('pointermove',e=>{if(drag)move(e);});
-  kn.addEventListener('pointerup',e=>{if(!drag)return;drag=false;const n=allowed[idx(pos(e))];if(n)doCh(n);setTimeout(sync,300);});
-  kn.addEventListener('pointercancel',()=>{drag=false;sync();});
-  setInterval(sync,250);sync();
 }
 initRadioUI();
 applyChLock(); // sembunyikan channel sejak awal (pakai data tersimpan / tunggu data admin)
